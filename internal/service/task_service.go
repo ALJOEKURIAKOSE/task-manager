@@ -20,19 +20,34 @@ func NewTaskService(r domain.TaskRepository) *TaskService {
 	return &TaskService{repo: r}
 }
 
-func (s *TaskService) Create(title, desc string, due time.Time) (*domain.Task, error) {
+func (s *TaskService) Create(title, desc string,  status string,due time.Time) (*domain.Task, error) {
 	if title == "" {
 		return nil, errors.New("title required")
 	}
 	if due.IsZero() || due.Before(time.Now()) {
 		return nil, errors.New("invalid due date")
 	}
+// default status
+	if status == "" {
+		status = string(domain.PENDING)
+	}
+
+	// validate status
+	var taskStatus domain.Status
+	switch status {
+	case string(domain.PENDING), string(domain.IN_PROGRESS), string(domain.DONE):
+		taskStatus = domain.Status(status)
+	default:
+		return nil, errors.New("invalid status")
+	}
+
+
 
 	task := &domain.Task{
 		ID:          uuid.NewString(),
 		Title:       title,
 		Description: desc,
-		Status:      domain.PENDING,
+		Status:     taskStatus,
 		DueDate:     due,
 	}
 
@@ -122,7 +137,7 @@ func (s *TaskService) UpdateByID(id string, title, desc, status string, due *tim
 }
 
 type TaskServiceInterface interface {
-	Create(title, desc string, due time.Time) (*domain.Task, error)
+	Create(title, desc, status string, due time.Time) (*domain.Task, error)
 	Get(id string) (*domain.Task, error)
 	UpdateByID(id, title, desc, status string, due *time.Time) (*domain.Task, error)
 	Delete(id string) error

@@ -24,6 +24,7 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	var req struct {
 		Title       string    `json:"title"`
 		Description string    `json:"description"`
+		Status      string `json:"status"`  
 		DueDate     time.Time `json:"due_date"`
 	}
 
@@ -32,7 +33,7 @@ func (h *TaskHandler) Create(c *gin.Context) {
 		return
 	}
 
-	task, err := h.s.Create(req.Title, req.Description, req.DueDate)
+	task, err := h.s.Create(req.Title, req.Description, req.Status, req.DueDate)
 	if err != nil {
 		c.JSON(400, err.Error())
 		return

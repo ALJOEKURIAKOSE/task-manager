@@ -6,11 +6,13 @@ import (
 )
 
 type MockService struct{}
-
-func (m *MockService) Create(title, desc string, due time.Time) (*domain.Task, error) {
+func (m *MockService) Create(title, desc, status string, due time.Time) (*domain.Task, error) {
 	return &domain.Task{
-		ID:    "1",
-		Title: title,
+		ID:          "1",
+		Title:       title,
+		Description: desc,
+		Status:      domain.Status(status),
+		DueDate:     due,
 	}, nil
 }
 
